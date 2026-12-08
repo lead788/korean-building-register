@@ -1,6 +1,6 @@
 {
   "name": "korean-building-register",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "건축물대장을 조회하는 Node.js 라이브러리(요청→결과 방식과 즉시 조회 지원) | Look up Korean building registers with an issue-and-wait flow or direct lookup.",
   "keywords": [
     "korean",
