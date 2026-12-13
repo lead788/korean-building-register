@@ -2,15 +2,46 @@
 
 [![npm](https://img.shields.io/npm/v/korean-building-register.svg)](https://www.npmjs.com/package/korean-building-register) [![license](https://img.shields.io/npm/l/korean-building-register.svg)](LICENSE)
 
-**건축물대장을 조회하는 Node.js 라이브러리(요청→결과 방식과 즉시 조회 지원).** Look up Korean building registers with an issue-and-wait flow or direct lookup.
+**건축물대장을 조회하는 Node.js 라이브러리(요청→결과 방식과 즉시 조회 지원).**
+
+**Look up Korean building registers with an issue-and-wait flow or direct lookup.**
 
 의존성 없음 · Node.js 18+ · TypeScript 타입 포함 · ESM/CommonJS 지원
 
-[에이픽 사이트](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [인증키 발급](https://apick.app/my_page?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [개발가이드](https://apick.app/dev_guide/data_building_register?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [REST 연동 가이드](https://apick.app/dev_guide/start?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [전체 API](https://apick.app/all_products_list?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)
+Zero dependencies · Node.js 18+ · TypeScript types included · ESM and CommonJS
+
+[에이픽 사이트 Site](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [인증키 발급 Get a key](https://apick.app/my_page?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [개발가이드 Guide](https://apick.app/dev_guide/data_building_register?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [REST 연동 가이드 REST guide](https://apick.app/dev_guide/start?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [전체 API All APIs](https://apick.app/all_products_list?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)
 
 > 이 기능은 [에이픽(APICK)](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)의 일부입니다. **인증키 하나로 계좌·신분증·사업자·등기·차량·부동산·택배·OCR·AI 생성까지 에이픽의 모든 API를 그대로 쓸 수 있습니다.**
+>
+> This is one feature of [APICK](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register). **One API key gives you every APICK API — account and ID checks, business and corporate data, registry, vehicles, real estate, parcel tracking, OCR and AI generation.**
 
-## 30초 시작
+## 개요 / Overview
+
+`korean-building-register`는 에이픽(APICK) REST API 중 **건축물대장 조회** 기능을 Node.js 에서 바로 호출하도록 감싼 의존성 없는 클라이언트입니다. 건축물대장을 조회하는 Node.js 라이브러리(요청→결과 방식과 즉시 조회 지원).
+
+- 제공 함수 2개: `requestBuildingRegister()`, `searchBuildingRegister()`.
+- 대표 함수 `requestBuildingRegister()` — 건축물대장 조회 요청 (필수 입력: `address`, `ledgerSe`).
+- 요청과 응답은 JSON 입니다. 인증키는 `APICK_API_KEY` 환경변수 또는 `{ apiKey }` 옵션으로 넘깁니다.
+- 요금이 차감되지 않는 `{ test: true }` 체험 호출과, 요금 없는 오류 응답을 제공합니다.
+
+`korean-building-register` is a zero-dependency Node.js client for the **Korean building register lookup** feature of the APICK REST API. Look up Korean building registers with an issue-and-wait flow or direct lookup.
+
+- 2 functions: `requestBuildingRegister()`, `searchBuildingRegister()`.
+- Main function `requestBuildingRegister()` — Building register lookup request (required input: `address`, `ledgerSe`).
+- Requests and responses are JSON. Pass the API key with the `APICK_API_KEY` environment variable or the `{ apiKey }` option.
+- A free `{ test: true }` mode returns a fixed sample response without charging points; error responses are never charged.
+
+| 함수 Function | 하는 일 | What it does | 요금 Price |
+| --- | --- | --- | --- |
+| `requestBuildingRegister()` | 건축물대장 조회 요청 | Building register lookup request | 20P |
+| `getBuildingRegister()` | 건축물대장 결과 조회 | Building register lookup result | 개발가이드 참고 / See guide |
+| `searchBuildingRegister()` | 건축물대장 즉시 조회 | Instant building register lookup | 30P |
+| `waitForBuildingRegister(id)` | 휴대폰 승인과 결과 준비가 끝날 때까지 기다려 결과를 돌려줍니다 | Waits for the phone approval and the result, then returns it | - |
+
+요금은 실제 호출 기준으로 차감되며 오류 응답은 차감되지 않습니다. / Points are charged per successful call; error responses are free. 자세한 단가는 [개발가이드](https://apick.app/dev_guide/data_building_register?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)에 있습니다. / Full pricing is in the [developer guide](https://apick.app/dev_guide/data_building_register?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register).
+
+## 30초 시작 / Quick start
 
 ```bash
 npm install korean-building-register
@@ -20,15 +51,16 @@ npm install korean-building-register
 const { requestBuildingRegister } = require('korean-building-register');
 
 // 인증키는 APICK_API_KEY 환경변수 또는 { apiKey } 옵션으로 전달합니다.
+// Pass the API key via the APICK_API_KEY environment variable or the { apiKey } option.
 const result = await requestBuildingRegister({ address: 'sample-address', ledgerSe: 'sample-ledgerSe' });
 console.log(result.data);
 ```
 
-## 에이픽 인증키 발급받기
+## 에이픽 인증키 발급받기 / Get an APICK API key
 
-1. [에이픽 사이트](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)에서 회원가입합니다. 승인·심사·계약은 없고, 가입하면 무료 포인트가 지급됩니다.
-2. 로그인한 뒤 [마이페이지](https://apick.app/my_page?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)의 내 정보에서 API 인증키를 발급받아 복사합니다.
-3. 터미널에서 환경변수로 등록합니다. 코드에는 키를 직접 적지 않는 것을 권장합니다.
+1. [에이픽 사이트](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)에서 회원가입합니다. 승인·심사·계약은 없고, 가입하면 무료 포인트가 지급됩니다. / Sign up at [APICK](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register). No approval or contract is needed, and free points are granted on sign-up.
+2. 로그인한 뒤 [마이페이지](https://apick.app/my_page?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)의 내 정보에서 API 인증키를 발급받아 복사합니다. / After logging in, copy your API key from [My page](https://apick.app/my_page?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register).
+3. 환경변수로 등록합니다. 코드에는 키를 직접 적지 않는 것을 권장합니다. / Store it in an environment variable instead of hard-coding it.
 
 ```bash
 # macOS / Linux
@@ -38,22 +70,25 @@ export APICK_API_KEY=YOUR_API_KEY
 $env:APICK_API_KEY = "YOUR_API_KEY"
 ```
 
-같은 인증키로 이 패키지뿐 아니라 에이픽의 모든 API를 쓸 수 있습니다. 시작 방법은 [시작하기 가이드](https://apick.app/dev_guide/start?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)에서 자세히 볼 수 있습니다.
+같은 인증키로 이 패키지뿐 아니라 에이픽의 모든 API를 쓸 수 있습니다. / The same key works for every APICK API. [시작하기 가이드 Getting started](https://apick.app/dev_guide/start?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)
 
-## 먼저 요금 없이 체험하기
+## 먼저 요금 없이 체험하기 / Try it for free first
 
-1. [에이픽](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)에 가입하고 인증키를 발급받습니다. 가입하면 무료 포인트가 지급됩니다.
-2. `{ test: true }` 옵션을 주면 요금이 차감되지 않는 고정 응답으로 연동을 확인할 수 있습니다. 응답 값은 형식 확인용 예시이며 실제 조회 결과가 아닙니다.
+`{ test: true }` 옵션(또는 REST 주소 끝의 `/test`)을 주면 포인트가 차감되지 않는 고정 응답으로 연동을 확인할 수 있습니다. 응답 값은 형식 확인용 예시이며 실제 조회 결과가 아닙니다. / With `{ test: true }` (or `/test` at the end of a REST path) you get a fixed sample response and no points are charged. The values are format examples, not real lookup results.
 
 ```js
 await requestBuildingRegister({ address: 'sample-address', ledgerSe: 'sample-ledgerSe' }, { test: true });
 ```
 
-## REST API 로 직접 호출하기 (RESTful 연동 가이드)
+```bash
+node -e "require('korean-building-register').requestBuildingRegister({'address':'sample-address','ledgerSe':'sample-ledgerSe'}, { test: true }).then(console.log)"
+```
 
-라이브러리 없이 어떤 언어에서든 HTTP 로 호출할 수 있습니다. 요청 주소는 `https://apick.app` 이고, 인증은 `Authorization: Bearer <인증키>` 헤더로 합니다. 주소 끝에 `/test` 를 붙이면 요금 없이 응답 형식을 확인할 수 있습니다.
+## REST API 로 직접 호출하기 / Call the REST API directly
 
-**건축물대장 조회 요청** — 요금 없이 먼저 확인(`/test`):
+라이브러리 없이 어떤 언어에서든 HTTP 로 호출할 수 있습니다. 요청 주소는 `https://apick.app`, 인증은 `Authorization: Bearer <인증키>` 헤더입니다. / You can call it from any language over HTTP. Base URL `https://apick.app`, authentication via the `Authorization: Bearer <API key>` header.
+
+**건축물대장 조회 요청 / Building register lookup request** — 요금 없이 먼저 확인(`/test`) / free check first (`/test`):
 
 ```bash
 curl -X POST https://apick.app/rest/req_building_register/test \
@@ -62,7 +97,7 @@ curl -X POST https://apick.app/rest/req_building_register/test \
   -d '{"address":"sample-address","ledgerSe":"sample-ledgerSe"}'
 ```
 
-실제 호출은 같은 요청에서 주소의 `/test` 만 빼면 됩니다:
+실제 호출은 같은 요청에서 주소의 `/test` 만 빼면 됩니다. / For a real call, drop `/test` from the URL:
 
 ```bash
 curl -X POST https://apick.app/rest/req_building_register \
@@ -71,112 +106,302 @@ curl -X POST https://apick.app/rest/req_building_register \
   -d '{"address":"sample-address","ledgerSe":"sample-ledgerSe"}'
 ```
 
-- 성공하면 JSON(또는 PDF 파일)이 오고, 오류는 HTTP 상태와 `error` 정보로 옵니다. 오류 응답은 요금이 차감되지 않습니다.
-- 모든 입력값·응답 예시·오류 코드는 [건축물대장 조회 요청 개발가이드](https://apick.app/dev_guide/data_building_register?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)에 있습니다.
+- 성공하면 JSON(또는 PDF 파일)이 오고, 오류는 HTTP 상태와 `error` 정보로 옵니다. 오류 응답은 요금이 차감되지 않습니다. / Success returns JSON (or a PDF file); errors return an HTTP status and `error` details, and are not charged.
+- 모든 입력값·응답 예시·오류 코드는 [건축물대장 조회 요청 개발가이드](https://apick.app/dev_guide/data_building_register?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)에 있습니다. / Every input, response example and error code is in the [developer guide](https://apick.app/dev_guide/data_building_register?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register).
 
-## 라이브러리로 바로 호출하기
+## 사용법 / Usage
 
-먼저 `npm install korean-building-register` 를 한 뒤 한 줄로 응답을 확인해 볼 수 있습니다(Node.js 18+).
+함수마다 호출 방법, 입력값(한국어·영어 설명), 응답 샘플, 응답 필드, 오류를 정리했습니다. / For each function: how to call it, inputs (Korean and English descriptions), a sample response, response fields and errors.
 
-```bash
-node -e "require('korean-building-register').requestBuildingRegister({'address':'sample-address','ledgerSe':'sample-ledgerSe'}, { test: true }).then(console.log)"
-```
+### `requestBuildingRegister(input, options?)` — 건축물대장 조회 요청 / Building register lookup request
 
-코드에서는 인증키를 환경변수(`APICK_API_KEY`)로 두면 옵션 없이 바로 호출됩니다.
+- **하는 일 / Purpose**: 건축물대장 조회 요청 / Building register lookup request. REST `POST /rest/req_building_register`, 20P / 20 P.
+- **필수 입력 / Required input**: `address`, `ledgerSe`.
+
+호출 예 / Example call:
 
 ```js
 const { requestBuildingRegister } = require('korean-building-register');
-
 const result = await requestBuildingRegister({ address: 'sample-address', ledgerSe: 'sample-ledgerSe' });
 console.log(result);
 ```
 
-## 제공 함수
+**입력값 / Parameters**
 
-| 함수 | 설명 | 판매가 |
-| --- | --- | --- |
-| `requestBuildingRegister()` | 건축물대장 조회 요청 | 20P |
-| `getBuildingRegister()` | 건축물대장 결과 조회 | 개발가이드 참고 |
-| `searchBuildingRegister()` | 건축물대장 즉시 조회 | 30P |
-| `waitForBuildingRegister(id)` | 휴대폰 승인과 결과 준비가 끝날 때까지 기다려 결과를 돌려줍니다 | - |
+| 이름 Name | 타입 Type | 필수 Required | 설명 | Description |
+| --- | --- | --- | --- | --- |
+| `address` | string | 필수 / Required | 시도·시군구를 뺀 도로명과 본번 | Road name and main number, excluding city/province and district |
+| `ledgerSe` | string | 필수 / Required | 일반 또는 집합 | General or collective |
+| `kind` | string | 선택 / Optional | 일반일 때: 총괄, 일반, 다가구 | For general: summary, general, multi-household |
+| `part` | string | 선택 / Optional | 집합일 때: 총괄, 표제부, 전유부, 임대형기숙사 | For collective: summary, title section, exclusive section, rental dormitory |
+| `addrSe` | string | 선택 / Optional | 01 도로명, 02 지번 | 01 road name, 02 lot number |
+| `ground` | string | 선택 / Optional | 지상 0, 지하 1, 공중 2 | Above ground 0, underground 1, aerial 2 |
+| `bubun` | string | 선택 / Optional | 부번 | Sub-number |
+| `dngNm` | string | 선택 / Optional | 동 이름 | Building (dong) name |
+| `hoNm` | string | 선택 / Optional | 호 이름 | Unit (ho) name |
 
-요금은 실제 호출 기준으로 차감되며 오류 응답은 차감되지 않습니다. 자세한 단가와 규칙은 개발가이드를 확인하세요.
+**응답 샘플 / Sample response** — 값은 개발가이드의 가상 예시이며 개인정보·인증키 모양은 가렸습니다. 실제 값은 조회 대상과 계정에 따라 다릅니다. / Values are fictional examples from the developer guide; personal data and keys are masked. Real values depend on the target and your account.
 
-### `requestBuildingRegister(input, options?)` — 건축물대장 조회 요청
+_접수 직후 / Right after the request_
 
-| 파라미터 | 타입 | 필수 | 설명 |
+```json
+{
+  "data": {
+    "schemaVersion": "1.0",
+    "transactionId": "9f2c4a7b1d8e35c60a4f7b2d1e9c803a",
+    "product": "building_register",
+    "status": "AUTH_REQUESTED",
+    "resultAvailable": false,
+    "charged": true,
+    "sources": [],
+    "message": "발급을 준비하고 있습니다.",
+    "approvals": 0,
+    "expiresAt": "2026-09-20T05:24:07+09:00",
+    "success": 1
+  },
+  "api": {
+    "success": true,
+    "cost": 20,
+    "ms": 1284,
+    "pl_id": 4902
+  }
+}
+```
+
+_결과 도착 / When the result is ready_
+
+```json
+{
+  "data": {
+    "schemaVersion": "1.0",
+    "transactionId": "9f2c4a7b1d8e35c60a4f7b2d1e9c803a",
+    "product": "building_register",
+    "status": "SUCCESS",
+    "resultAvailable": true,
+    "charged": true,
+    "sources": [
+      {
+        "source": "건축물대장 등본 발급",
+        "type": "BUILDING_REGISTER",
+        "status": "SUCCESS"
+      }
+    ],
+    "checkedAt": "2026-09-20T04:47:33+09:00",
+    "resultExpiresAt": "2026-09-20T04:57:33.000+09:00",
+    "result": {
+      "buildingRegisterDoc": {
+        "문서확인번호": "ABCD-EFGH-IJKL",
+        "발급일자": "20250314",
+        "성명": "홍길동",
+        "발급문서": "JVBERi0xLjQK...",
+        "문서파일명": "건축물대장(등본).pdf"
+      }
+    },
+    "message": "발급이 완료되었습니다.",
+    "success": 1
+  },
+  "api": {
+    "success": true,
+    "cost": 80,
+    "ms": 318,
+    "pl_id": 4903
+  }
+}
+```
+
+**응답 필드 / Response fields** (주요 항목 / main fields)
+
+| 필드 Field | 타입 Type | 설명 | Description |
 | --- | --- | --- | --- |
-| `address` | string | 필수 | 시도·시군구를 뺀 도로명과 본번 |
-| `ledgerSe` | string | 필수 | 일반 또는 집합 |
-| `kind` | string | 선택 | 일반일 때: 총괄, 일반, 다가구 |
-| `part` | string | 선택 | 집합일 때: 총괄, 표제부, 전유부, 임대형기숙사 |
-| `addrSe` | string | 선택 | 01 도로명, 02 지번 |
-| `ground` | string | 선택 | 지상 0, 지하 1, 공중 2 |
-| `bubun` | string | 선택 | 부번 |
-| `dngNm` | string | 선택 | 동 이름 |
-| `hoNm` | string | 선택 | 호 이름 |
+| `data` | object | 발급 접수 결과 | Issuance submission result |
+| `data.schemaVersion` | string | 결과 스키마 버전 (고정값: "1.0") | Result schema version (fixed value: "1.0") |
+| `data.transactionId` | string | 결과 조회에 사용하는 트랜잭션 ID | Transaction ID used for result lookup |
+| `data.product` | string | 조회 항목 코드. 결과조회에도 같은 값이 오므로 어느 항목의 결과인지 대조할 수 있습니다. | Lookup item code. The same value is returned in result lookup, so you can match which item the result belongs to. |
+| `data.status` | string | 처리 상태 (AUTH_REQUESTED: 접수 완료) | Processing status (AUTH_REQUESTED: submission completed) |
+| `data.message` | string | 상태 메시지 (예: "발급을 준비하고 있습니다.") | Status message (e.g. "발급을 준비하고 있습니다.") |
+| `data.approvals` | integer | 이용자 승인 횟수. 이용자 인증이 없으므로 0 입니다. | Number of user approvals. 0, since there is no user authentication. |
+| `data.resultAvailable` | boolean | 결과 데이터 포함 여부. 접수 응답은 항상 false 입니다. | Whether result data is included. Always false in the submission response. |
+| `data.charged` | boolean | 이번 호출의 과금 발생 여부. 접수에 성공하면 true 입니다. | Whether a charge occurred for this call. true if submission succeeds. |
+| `data.success` | integer | 과금 여부0: 실패 또는 재사용(무과금)1: 발송 성공(과금) | Charge status0: Failure or reuse (not charged)1: Delivery succeeded (charged) |
+| `api` | object | API 호출 공통 데이터 | Common API call data |
+| `api.success` | boolean | API 서버 정상 응답 여부 | Whether the API server responded normally |
+| `api.cost` | integer | API 호출 요금 | API call charge |
+| `api.ms` | integer | API 응답 시간 | API response time |
+| `api.pl_id` | integer | API 결제 로그 ID | API payment log ID |
+| `data` | object | 상태·결과 | Status and result |
+| `data.schemaVersion` | string | 결과 스키마 버전 (고정값: "1.0") | Result schema version (fixed value: "1.0") |
+| `data.transactionId` | string | 트랜잭션 ID | Transaction ID |
+| `data.product` | string | 조회 항목 코드. 인증요청 응답과 같은 값입니다. | Lookup item code. Same value as in the authentication request response. |
+| `data.status` | string | 처리 상태 (위 표 참고) | Processing status (see the table above) |
+| `data.resultAvailable` | boolean | 실제 결과 포함 여부. 과금 여부도 이 값으로 결정됩니다. | Whether the actual result is included. Whether a charge occurs is also determined by this value. |
+| `data.charged` | boolean | 이번 호출의 과금 발생 여부. 최초 결과 반환에서만 true 입니다. | Whether a charge occurred for this call. true only on the first return of the result. |
+| `data.sources` | array | 항상 포함됩니다. 값이 없으면 빈 배열 [] 입니다. 항목이 여러 개인 상품에서 어느 것이 성공·실패했는지 알려줍니다. 각 항목은 source(자료 이름), type(데이터 종류), status(SUCCESS/FAILED). 결과 준비가 끝나기 ... | Always included. An empty array [] if there are no values. For products with multiple items, it tells you which succeeded or failed. Each item has source (data name), type (data kind), and status (SUCCESS/FAILED). Until the result is ready ... |
+| `data.progress` | object | 진행률(COLLECTING 일 때). total(전체 항목), completed(완료 항목) | Progress (when COLLECTING). total (all items), completed (completed items) |
 
-### `getBuildingRegister(input, options?)` — 건축물대장 결과 조회
+### `getBuildingRegister(input, options?)` — 건축물대장 결과 조회 / Building register lookup result
 
-| 파라미터 | 타입 | 필수 | 설명 |
+- **하는 일 / Purpose**: 건축물대장 결과 조회 / Building register lookup result. REST `POST /rest/get_building_register`, 개발가이드 참고 / See guide.
+- **필수 입력 / Required input**: `transactionId`.
+
+호출 예 / Example call:
+
+```js
+const { getBuildingRegister } = require('korean-building-register');
+const result = await getBuildingRegister({ transactionId: 'sample-transactionId' });
+console.log(result);
+```
+
+**입력값 / Parameters**
+
+| 이름 Name | 타입 Type | 필수 Required | 설명 | Description |
+| --- | --- | --- | --- | --- |
+| `transactionId` | string | 필수 / Required | 접수 응답의 transactionId 입니다. | - |
+
+**응답 / Response** — 이 함수는 JSON 본문 또는 파일(PDF·이미지 등)을 돌려줍니다. 항목별 응답 예시는 개발가이드를 참고하세요. / This function returns a JSON body or a file (PDF, image, etc.). See the developer guide for response examples.
+
+### `searchBuildingRegister(input, options?)` — 건축물대장 즉시 조회 / Instant building register lookup
+
+- **하는 일 / Purpose**: 건축물대장 즉시 조회 / Instant building register lookup. REST `POST /rest/bldrgst`, 30P / 30 P.
+- **필수 입력 / Required input**: - (조건부 입력 있음 / has conditional inputs).
+
+호출 예 / Example call:
+
+```js
+const { searchBuildingRegister } = require('korean-building-register');
+const result = await searchBuildingRegister({ pnu: 'sample-pnu' });
+console.log(result);
+```
+
+**입력값 / Parameters**
+
+| 이름 Name | 타입 Type | 필수 Required | 설명 | Description |
+| --- | --- | --- | --- | --- |
+| `pnu` | string | 조건부 / Conditional | 필지고유번호 19자리입니다(시군구 5 + 법정동 5 + 대지·산 1 + 본번 4 + 부번 4). 보내면 `sigunguCd`·`bjdongCd`·`platGbCd`·`bun`·`ji`는 무시합니다. 하이픈·공백 없이 숫자 19자리 문자열로 보냅니다. 11번째 자리는 `1`(대지) 또는 `2`(산)여야 하며, 형식이 다르면 실패합니다. JSON 본문으로 보낼 때도 숫자가 아니라 문자열로 보내야 앞자리 0과 자릿수가 보존됩니다. 예: `1168010100100120000` | 19-digit parcel unique number (city/county/district 5 + legal dong 5 + lot/mountain 1 + main number 4 + sub-number 4). If sent, `sigunguCd`, `bjdongCd`, `platGbCd`, `bun`, and `ji` are ignored. Send as a 19-digit string without hyphens or spaces. The 11th digit must be `1` (lot) or `2` (mountain); otherwise it fails. Even in a JSON body, send it as a string rather than a number to preserve leading zeros and length. Example: `1168010100100120000` |
+| `sigunguCd` | string | 조건부 / Conditional | 시군구코드 5자리입니다. `pnu`가 없을 때 필요합니다. 법정동코드 10자리의 앞 5자리입니다. 예: `11680` | 5-digit city/county/district code. Required when `pnu` is absent. It is the first 5 digits of the 10-digit legal dong code. Example: `11680` |
+| `bjdongCd` | string | 조건부 / Conditional | 법정동코드 5자리입니다. `pnu`가 없을 때 필요합니다. 법정동코드 10자리의 뒤 5자리입니다. 예: `10100` | 5-digit legal dong code. Required when `pnu` is absent. It is the last 5 digits of the 10-digit legal dong code. Example: `10100` |
+| `platGbCd` | string | 선택 / Optional | 대지·산 구분입니다. `0` 대지(기본), `1` 산. `대지`·`대`·`산`·`임야` 표기도 받으며 그 밖의 값은 실패합니다. PNU의 11번째 자리(`1` 대지·`2` 산)와 값이 다르니 주의하세요. | Lot/mountain type. `0` lot (default), `1` mountain. The labels `대지`, `대`, `산`, `임야` are also accepted; other values fail. Note that this differs from the 11th digit of the PNU (`1` lot, `2` mountain). |
+| `bun` | string | 선택 / Optional | 본번입니다. 1~4자리 숫자를 받아 앞을 0으로 채워 4자리로 맞춥니다(`12` → `0012`). 생략하면 `0000`입니다. 숫자가 아닌 글자가 섞이거나 5자리 이상이면 실패합니다. | Main number. Accepts 1~4 digits and left-pads with zeros to 4 digits (`12` → `0012`). Defaults to `0000` if omitted. Fails if non-numeric characters are mixed in or if it has 5 or more digits. |
+| `ji` | string | 선택 / Optional | 부번입니다. 본번과 같은 규칙으로 4자리로 맞추며 생략하면 `0000`입니다. | Sub-number. Padded to 4 digits by the same rule as the main number; defaults to `0000` if omitted. |
+| `type` | string | 선택 / Optional | 조회할 대장 종류입니다. 기본 `title`입니다. 아래 type 허용값 표의 영문 값이나 한글 이름(예: `전유부`)을 씁니다. | Type of register to look up. Default `title`. Use the English value from the type allowed-values table below, or the Korean name (e.g., `전유부`). |
+| `startDate` | string | 선택 / Optional | 대장 생성일 범위의 시작입니다. `title`·`recap`에서만 씁니다. `2024`·`2024-06`·`202406`·`20240101`·`2024-01-01` 형식을 받으며, 연·월만 보내면 그 기간의 첫날로 맞춥니다. | Start of the register creation date range. Used only with `title` and `recap`. Accepts the formats `2024`, `2024-06`, `202406`, `20240101`, `2024-01-01`; if only year/month is sent, it is set to the first day of that period. |
+| `endDate` | string | 선택 / Optional | 대장 생성일 범위의 끝입니다. `title`·`recap`에서만 씁니다. 연·월만 보내면 그 기간의 마지막 날로 맞춥니다(`2024` → `20241231`). | End of the register creation date range. Used only with `title` and `recap`. If only year/month is sent, it is set to the last day of that period (`2024` → `20241231`). |
+| `dongNm` | string | 선택 / Optional | 동 이름입니다. `floor`·`expos`·`area`·`price`에서 씁니다. 대장 표기와 같게 보냅니다(예: `101동`). 40자까지 읽습니다. | Building (dong) name. Used with `floor`, `expos`, `area`, and `price`. Send it the same as written in the register (e.g., `101동`). Up to 40 characters are read. |
+| `hoNm` | string | 선택 / Optional | 호 이름입니다. `floor`·`expos`·`area`·`price`에서 씁니다. 예: `1203호`. 40자까지 읽습니다. | Unit (ho) name. Used with `floor`, `expos`, `area`, and `price`. Example: `1203호`. Up to 40 characters are read. |
+| `flrNo` | integer | 선택 / Optional | 층 번호입니다. `area`에서만 씁니다. -99~999 사이 정수이며 지하는 음수로 보냅니다(지하 1층 → `-1`). | Floor number. Used only with `area`. An integer between -99 and 999; send underground floors as negative numbers (basement 1 → `-1`). |
+| `pageNo` | integer | 선택 / Optional | 쪽 번호입니다. 1부터 시작하며 기본 1입니다. 0 이하이거나 숫자가 아니면 1로 봅니다. | Page number. Starts at 1; default 1. Values of 0 or less, or non-numeric values, are treated as 1. |
+| `numOfRows` | integer | 선택 / Optional | 한 쪽에 받을 건수입니다. 기본 20, 최대 100입니다. 100보다 크게 보내면 100으로 맞춥니다. | Number of items per page. Default 20, maximum 100. Values above 100 are capped to 100. |
+
+**응답 샘플 / Sample response** — 값은 개발가이드의 가상 예시이며 개인정보·인증키 모양은 가렸습니다. 실제 값은 조회 대상과 계정에 따라 다릅니다. / Values are fictional examples from the developer guide; personal data and keys are masked. Real values depend on the target and your account.
+
+```json
+{
+  "data": {
+    "type": "area",
+    "params": {
+      "sigunguCd": "11680",
+      "bjdongCd": "10100",
+      "platGbCd": "0",
+      "bun": "0012",
+      "ji": "0000",
+      "hoNm": "1203호",
+      "numOfRows": 20,
+      "pageNo": 1
+    },
+    "items": [
+      {
+        "platPlc": "서울특별시 강남구 역삼동 12번지",
+        "newPlatPlc": "서울특별시 강남구 예시로 123 (역삼동)",
+        "bldNm": "예시타워",
+        "dongNm": " ",
+        "hoNm": "1203호",
+        "flrNo": 12,
+        "flrNoNm": "12층",
+        "exposPubuseGbCdNm": "전유",
+        "mainPurpsCdNm": "공동주택",
+        "strctCdNm": "철근콘크리트구조",
+        "area": 84.97,
+        "crtnDay": "20220813"
+      }
+    ],
+    "count": 1,
+    "totalCount": 3,
+    "pageNo": 1,
+    "numOfRows": 20
+  },
+  "api": {
+    "cost": 30,
+    "success": true,
+    "ms": 640
+  }
+}
+```
+
+**응답 필드 / Response fields** (주요 항목 / main fields)
+
+| 필드 Field | 타입 Type | 설명 | Description |
 | --- | --- | --- | --- |
-| `transactionId` | string | 필수 | 접수 응답의 transactionId 입니다. |
+| `data.type` | string | 조회한 대장 종류의 영문 값입니다. 한글 이름으로 보냈어도 영문 값으로 옵니다. | English value of the register type queried. Returned as the English value even if sent as a Korean name. |
+| `data.params` | object | 실제로 적용된 조회 조건입니다. sigunguCd·bjdongCd·platGbCd·bun·ji·numOfRows·pageNo와, 보낸 경우 startDate·endDate(YYYYMMDD)·dongNm·hoNm·flrNo를 담습니다. PNU가 어... | Query conditions actually applied. Contains sigunguCd, bjdongCd, platGbCd, bun, ji, numOfRows, pageNo and, if sent, startDate, endDate (YYYYMMDD), dongNm, hoNm, flrNo. If PNU is ... |
+| `data.count` | integer | 이번 응답 items에 담긴 건수입니다. | Number of entries in items of this response. |
+| `data.totalCount` | integer | 조건에 맞는 전체 건수입니다. Math.ceil(totalCount / numOfRows)가 마지막 쪽 번호입니다. | Total number of entries matching the conditions. Math.ceil(totalCount / numOfRows) is the last page number. |
+| `data.pageNo` | integer | 이번 쪽 번호입니다. | Current page number. |
+| `data.numOfRows` | integer | 한 쪽에 적용된 건수입니다. | Number of entries applied per page. |
+| `data.items` | array | 대장 항목 목록입니다. totalCount가 0이면 빈 배열입니다. | List of register entries. Empty array if totalCount is 0. |
+| `data.items[].platPlc` | string | 지번 주소입니다. | Lot number address. |
+| `data.items[].newPlatPlc` | string | 도로명 주소입니다. 도로명이 없는 필지는 빈 값일 수 있습니다. | Road name address. May be empty for lots without a road name. |
+| `data.items[].bldNm` | string | 건물 이름입니다. 이름이 없는 건물은 빈 값이거나 공백입니다. | Building name. Empty or blank for buildings without a name. |
+| `data.items[].dongNm` | string | 동 이름입니다. 동 구분이 없으면 공백(" ")일 수 있으니 앞뒤 공백을 지우고 비교하세요. | Dong (building block) name. May be a blank (" ") if there is no dong distinction, so trim leading and trailing spaces before comparing. |
+| `data.items[].hoNm` | string | 호 이름입니다. 전유부·전유공용면적·주택가격에서 옵니다. | Unit (ho) name. Comes from exclusive-area, exclusive/common area, and housing price entries. |
+| `data.items[].flrNo` | integer | 층 번호입니다. 지상·지하는 함께 오는 flrNoNm(층 표기, 예: 지1층·12층)으로 구분해 화면에 보여 주세요. | Floor number. Distinguish above-ground and basement using flrNoNm (floor label, e.g. 지1층, 12층), which comes with it, when displaying. |
+| `data.items[].exposPubuseGbCdNm` | string | 전유·공용 구분입니다. 전유공용면적에서 전유 또는 공용으로 옵니다. | Exclusive/common classification. Comes as 전유 or 공용 in exclusive/common area. |
+| `data.items[].mainPurpsCdNm` | string | 주용도 이름입니다. 예: 공동주택, 제2종근린생활시설 | Main use name. Example: 공동주택, 제2종근린생활시설 |
+| `data.items[].strctCdNm` | string | 구조 이름입니다. 예: 철근콘크리트구조 | Structure name. Example: 철근콘크리트구조 |
+| `data.items[].platArea` | number | 대지면적(㎡)입니다. 표제부에서 옵니다. | Site area (㎡). Comes from the title section. |
+| `data.items[].archArea` | number | 건축면적(㎡)입니다. 표제부에서 옵니다. | Building area (㎡). Comes from the title section. |
+| `data.items[].totArea` | number | 연면적(㎡)입니다. 표제부·총괄표제부에서 옵니다. | Total floor area (㎡). Comes from the title section and general title section. |
+| `data.items[].useAprDay` | string | 사용승인일(YYYYMMDD)입니다. 기록이 없으면 빈 값입니다. | Use approval date (YYYYMMDD). Empty if there is no record. |
+| `data.items[].crtnDay` | string | 대장 생성일(YYYYMMDD)입니다. startDate·endDate는 이 값을 기준으로 거릅니다. | Register creation date (YYYYMMDD). startDate and endDate filter by this value. |
+| `data.items[].area` | number | 면적(㎡)입니다. 전유공용면적·층별개요에서 씁니다. 공용면적은 행마다 따로 오므로 호 전체 면적은 같은 호의 행을 더해 구합니다. | Area (㎡). Used in exclusive/common area and floor overview. Common area comes as separate rows, so sum the rows of the same unit to get the unit's total area. |
+| `api.cost` | integer | 차감된 포인트입니다. 실패한 응답은 0입니다. | Points charged. 0 for failed responses. |
+| `api.ms` | integer | 처리 시간(밀리초)입니다. | Processing time (milliseconds). |
 
-### `searchBuildingRegister(input, options?)` — 건축물대장 즉시 조회
-
-| 파라미터 | 타입 | 필수 | 설명 |
-| --- | --- | --- | --- |
-| `pnu` | string | 조건부 | 필지고유번호 19자리입니다(시군구 5 + 법정동 5 + 대지·산 1 + 본번 4 + 부번 4). 보내면 `sigunguCd`·`bjdongCd`·`platGbCd`·`bun`·`ji`는 무시합니다. 하이픈·공백 없이 숫자 19자리 문자열로 보냅니다. 11번째 자리는 `1`(대지) 또는 `2`(산)여야 하며, 형식이 다르면 실패합니다. JSON 본문으로 보낼 때도 숫자가 아니라 문자열로 보내야 앞자리 0과 자릿수가 보존됩니다. 예: `1168010100100120000` |
-| `sigunguCd` | string | 조건부 | 시군구코드 5자리입니다. `pnu`가 없을 때 필요합니다. 법정동코드 10자리의 앞 5자리입니다. 예: `11680` |
-| `bjdongCd` | string | 조건부 | 법정동코드 5자리입니다. `pnu`가 없을 때 필요합니다. 법정동코드 10자리의 뒤 5자리입니다. 예: `10100` |
-| `platGbCd` | string | 선택 | 대지·산 구분입니다. `0` 대지(기본), `1` 산. `대지`·`대`·`산`·`임야` 표기도 받으며 그 밖의 값은 실패합니다. PNU의 11번째 자리(`1` 대지·`2` 산)와 값이 다르니 주의하세요. |
-| `bun` | string | 선택 | 본번입니다. 1~4자리 숫자를 받아 앞을 0으로 채워 4자리로 맞춥니다(`12` → `0012`). 생략하면 `0000`입니다. 숫자가 아닌 글자가 섞이거나 5자리 이상이면 실패합니다. |
-| `ji` | string | 선택 | 부번입니다. 본번과 같은 규칙으로 4자리로 맞추며 생략하면 `0000`입니다. |
-| `type` | string | 선택 | 조회할 대장 종류입니다. 기본 `title`입니다. 아래 type 허용값 표의 영문 값이나 한글 이름(예: `전유부`)을 씁니다. |
-| `startDate` | string | 선택 | 대장 생성일 범위의 시작입니다. `title`·`recap`에서만 씁니다. `2024`·`2024-06`·`202406`·`20240101`·`2024-01-01` 형식을 받으며, 연·월만 보내면 그 기간의 첫날로 맞춥니다. |
-| `endDate` | string | 선택 | 대장 생성일 범위의 끝입니다. `title`·`recap`에서만 씁니다. 연·월만 보내면 그 기간의 마지막 날로 맞춥니다(`2024` → `20241231`). |
-| `dongNm` | string | 선택 | 동 이름입니다. `floor`·`expos`·`area`·`price`에서 씁니다. 대장 표기와 같게 보냅니다(예: `101동`). 40자까지 읽습니다. |
-| `hoNm` | string | 선택 | 호 이름입니다. `floor`·`expos`·`area`·`price`에서 씁니다. 예: `1203호`. 40자까지 읽습니다. |
-| `flrNo` | integer | 선택 | 층 번호입니다. `area`에서만 씁니다. -99~999 사이 정수이며 지하는 음수로 보냅니다(지하 1층 → `-1`). |
-| `pageNo` | integer | 선택 | 쪽 번호입니다. 1부터 시작하며 기본 1입니다. 0 이하이거나 숫자가 아니면 1로 봅니다. |
-| `numOfRows` | integer | 선택 | 한 쪽에 받을 건수입니다. 기본 20, 최대 100입니다. 100보다 크게 보내면 100으로 맞춥니다. |
-
-## 옵션
+## 옵션 / Options
 
 ```js
 { apiKey, test, baseUrl, timeoutMs }
 ```
 
-- `apiKey` — 생략하면 `APICK_API_KEY` 환경변수를 사용합니다.
-- `test` — `true` 이면 요금 없는 고정 응답으로 호출합니다.
-- 실패하면 `ApickError`(`status`, `code`, `message`, `response`)를 던집니다.
+- `apiKey` — 생략하면 `APICK_API_KEY` 환경변수를 사용합니다. / Falls back to the `APICK_API_KEY` environment variable.
+- `test` — `true` 이면 요금 없는 고정 응답으로 호출합니다. / `true` uses the free fixed-response test mode.
+- `baseUrl`, `timeoutMs` — 주소와 제한 시간(밀리초)을 바꿉니다. / Override the base URL and the timeout in milliseconds.
+- 실패하면 `ApickError`(`status`, `code`, `message`, `response`)를 던집니다. / Failures throw `ApickError` (`status`, `code`, `message`, `response`).
 
-## 승인 후 결과 받기 — `waitForBuildingRegister`
+## 승인 후 결과 받기 / Wait for approval, then get the result — `waitForBuildingRegister`
 
 ```js
 const { requestBuildingRegister, waitForBuildingRegister } = require('korean-building-register');
 const accepted = await requestBuildingRegister({ address: 'sample-address', ledgerSe: 'sample-ledgerSe' });
-// 사용자가 휴대폰에서 승인할 때까지 기다린 뒤 결과를 돌려줍니다.
+// 사용자가 휴대폰에서 승인할 때까지 기다린 뒤 결과를 돌려줍니다. / Waits until the user approves on their phone, then returns the result.
 const result = await waitForBuildingRegister(accepted.data.transactionId);
 ```
 
-## AI 에이전트로 쓰기
+## AI 에이전트로 쓰기 / Use from AI agents
 
-Claude·Cursor 같은 MCP 클라이언트에서는 [`apick-mcp`](https://www.npmjs.com/package/apick-mcp)로 에이픽 도구를 바로 쓸 수 있습니다.
+Claude·Cursor 같은 MCP 클라이언트에서는 [`apick-mcp`](https://www.npmjs.com/package/apick-mcp)로 에이픽 도구를 바로 쓸 수 있습니다. / MCP clients such as Claude or Cursor can use APICK tools directly through [`apick-mcp`](https://www.npmjs.com/package/apick-mcp).
 
-## 에이픽 하나로 모든 API
+## 에이픽 하나로 모든 API / One key, every API
 
-이 패키지는 에이픽이 제공하는 수많은 API 중 하나입니다. 같은 인증키로 다른 기능을 추가해도 새 계약·새 심사·새 연동 방식이 필요 없습니다.
+이 패키지는 에이픽이 제공하는 수많은 API 중 하나입니다. 같은 인증키로 다른 기능을 추가해도 새 계약·새 심사·새 연동 방식이 필요 없습니다. / This package is one of many APICK APIs. Adding another feature needs no new contract, review or integration style.
 
-- **가입 한 번으로 시작** — 승인·심사·계약 없이 회원가입만으로 바로 연동합니다.
-- **필요한 기능을 그때그때 추가** — 계좌·본인 확인, 사업자·기업 정보, 등기부등본, 차량·부동산, 택배, 주소, 문서 OCR, 음성·이미지·영상 생성까지 모두 같은 인증키와 같은 요청 형식입니다.
-- **쓴 만큼만, 가격은 모두 공개** — 월 고정비 없이 건당 판매가를 먼저 확인하고, 정상 처리된 요청에만 포인트가 차감됩니다.
-- **체험부터 무료로** — `test: true` 옵션은 요금 없이 응답 형식을 확인합니다.
-- **개발자도, 비개발자도** — REST·npm 라이브러리·AI 도구(MCP)로 같은 요금에 연결하고, 개발 없이 사이트에서 바로 쓰는 업무도 있습니다.
+- **가입 한 번으로 시작 / Start with one sign-up** — 승인·심사·계약 없이 회원가입만으로 바로 연동합니다. / No approval or contract.
+- **필요한 기능을 그때그때 추가 / Add features as you need** — 계좌·본인 확인, 사업자·기업 정보, 등기부등본, 차량·부동산, 택배, 주소, 문서 OCR, 음성·이미지·영상 생성까지 같은 인증키와 같은 요청 형식입니다. / Account and identity checks, business data, registry, vehicles, real estate, parcels, addresses, document OCR and voice/image/video generation share one key and one request style.
+- **쓴 만큼만, 가격은 모두 공개 / Pay for what you use** — 월 고정비 없이 건당 판매가를 먼저 확인하고, 정상 처리된 요청에만 포인트가 차감됩니다. / No monthly fee; per-call prices are public and only successful requests are charged.
+- **체험부터 무료로 / Free to try** — `test: true` 옵션은 요금 없이 응답 형식을 확인합니다. / `test: true` shows the response format at no cost.
+- **개발자도, 비개발자도 / For developers and non-developers** — REST·npm 라이브러리·AI 도구(MCP)로 같은 요금에 연결하고, 개발 없이 사이트에서 바로 쓰는 업무도 있습니다. / Connect through REST, npm or MCP at the same price, or use many tasks on the website without coding.
 
-[에이픽에서 전체 API 보기](https://apick.app/all_products_list?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [다른 기능별 패키지 모음](https://github.com/lead788/awesome-korean-api)
+[에이픽에서 전체 API 보기 / Browse all APIs](https://apick.app/all_products_list?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register) · [다른 기능별 패키지 모음 / More packages](https://github.com/lead788/awesome-korean-api)
 
-## 에이픽이 지원하는 전체 상품 (356개)
+## 에이픽이 지원하는 전체 상품 (369개)
 
 에이픽의 모든 상품은 **같은 인증키 하나**로 쓸 수 있습니다. 상품마다 이용 방법은 세 가지입니다.
 
@@ -186,32 +411,32 @@ Claude·Cursor 같은 MCP 클라이언트에서는 [`apick-mcp`](https://www.npm
 | 통합 SDK [`apick-api`](https://www.npmjs.com/package/apick-api) · AI 도구 [`apick-mcp`](https://www.npmjs.com/package/apick-mcp) | 별도 패키지가 없는 상품을 포함해 **모든 상품**을 쓸 수 있습니다. 코드에서는 `apick-api`, Claude·Cursor 같은 AI 에이전트에서는 `apick-mcp` 를 쓰세요. |
 | REST API | 어떤 언어에서든 HTTP 로 **모든 상품**을 호출합니다. [REST 연동 가이드](https://apick.app/dev_guide/start?utm_source=github&utm_medium=readme&utm_campaign=korean-building-register)와 [전체 상품 목록](https://apick.app/all_products_list?utm_source=github&utm_medium=readme&utm_campaign=korean-building-register)에서 입력값과 응답을 확인하세요. |
 
-기능별 패키지 79종을 한곳에 모은 목록은 [awesome-korean-api](https://github.com/lead788/awesome-korean-api) 에서도 볼 수 있습니다. 패키지가 없는 상품도 `apick-api`·`apick-mcp`·REST API 로 같은 요금에 쓸 수 있습니다.
+기능별 패키지 112종을 한곳에 모은 목록은 [awesome-korean-api](https://github.com/lead788/awesome-korean-api) 에서도 볼 수 있습니다. 패키지가 없는 상품도 `apick-api`·`apick-mcp`·REST API 로 같은 요금에 쓸 수 있습니다.
 
 <details>
 <summary><b>계좌·본인 확인 (26개)</b></summary>
 
 | 분류 | 기능별 패키지 (npm·GitHub) | 패키지 없이 `apick-api`·`apick-mcp`·REST API 로 쓰는 상품 |
 | --- | --- | --- |
-| 진위 확인 | [`korean-tax-verify`](https://www.npmjs.com/package/korean-tax-verify) — 전자세금계산서 발급사실 확인<br>[`korean-id-verify`](https://www.npmjs.com/package/korean-id-verify) — (텍스트) 주민등록증 진위 확인, (텍스트) 운전면허증 진위 확인, (텍스트) 여권 진위 확인, (텍스트) 주민등록등본 진위 확인, (텍스트) 외국인등록증 진위 확인<br>[`korean-id-image-verify`](https://www.npmjs.com/package/korean-id-image-verify) — (이미지·PDF) 주민등록증 진위 확인, (이미지·PDF) 운전면허증 진위 확인, (이미지·PDF) 여권 진위 확인<br>[`korean-name-rrn-verify`](https://www.npmjs.com/package/korean-name-rrn-verify) — 성명/주민등록번호 실명확인 | (이미지·PDF) 주민등록등본 진위 확인 · (이미지·PDF) 외국인등록증 진위 확인 |
+| 진위 확인 | [`korean-tax-verify`](https://www.npmjs.com/package/korean-tax-verify) — 전자세금계산서 발급사실 확인<br>[`korean-id-verify`](https://www.npmjs.com/package/korean-id-verify) — (텍스트) 주민등록증 진위 확인, (텍스트) 운전면허증 진위 확인, (텍스트) 여권 진위 확인, (텍스트) 주민등록등본 진위 확인, (텍스트) 외국인등록증 진위 확인<br>[`korean-id-image-verify`](https://www.npmjs.com/package/korean-id-image-verify) — (이미지·PDF) 주민등록증 진위 확인, (이미지·PDF) 운전면허증 진위 확인, (이미지·PDF) 여권 진위 확인<br>[`korean-document-authenticity`](https://www.npmjs.com/package/korean-document-authenticity) — (이미지·PDF) 주민등록등본 진위 확인, (이미지·PDF) 외국인등록증 진위 확인<br>[`korean-name-rrn-verify`](https://www.npmjs.com/package/korean-name-rrn-verify) — 성명/주민등록번호 실명확인 | - |
 | 금융 | [`korean-transfer-1won`](https://www.npmjs.com/package/korean-transfer-1won) — 1원 인증<br>[`korean-interest-rate`](https://www.npmjs.com/package/korean-interest-rate) — 대출금리 조회, 국제금리 조회<br>[`korean-account-holder`](https://www.npmjs.com/package/korean-account-holder) — 계좌 예금주 실명 조회, 은행코드 조회 | - |
 | 정보 조회 | [`korean-pccc`](https://www.npmjs.com/package/korean-pccc) — 개인통관고유부호, 개인통관고유부호 조회 | - |
 | 유효성 검사 | [`korean-email-validator`](https://www.npmjs.com/package/korean-email-validator) — 이메일 유효성 검사, 이메일 위험도 일괄 검사<br>[`korean-phone-validator`](https://www.npmjs.com/package/korean-phone-validator) — 전화번호 유효성 검사, 스팸/광고/범죄 전화번호 조회 | - |
-| 자격·진위확인 | - | 자격 확인서 진위확인 조회 |
+| 자격·진위확인 | [`korean-qualification-verify`](https://www.npmjs.com/package/korean-qualification-verify) — 자격 확인서 진위확인 조회 | - |
 | 개인 검증·채용 | [`korean-verification-packages`](https://www.npmjs.com/package/korean-verification-packages) — 운전직 채용 패키지 조회, 경력 검증 패키지 조회 | - |
 
 </details>
 
 <details>
-<summary><b>사업자·기업·입찰 (63개)</b></summary>
+<summary><b>사업자·기업·입찰 (69개)</b></summary>
 
 | 분류 | 기능별 패키지 (npm·GitHub) | 패키지 없이 `apick-api`·`apick-mcp`·REST API 로 쓰는 상품 |
 | --- | --- | --- |
 | 입찰·조달 | [`korean-bid-notice`](https://www.npmjs.com/package/korean-bid-notice) — 입찰 기회 분석, 낙찰 경쟁 분석<br>[`korean-debarred-company`](https://www.npmjs.com/package/korean-debarred-company) — 부정당제재 업체 조회 | - |
 | 기업·공시 | [`korean-corp-disclosure`](https://www.npmjs.com/package/korean-corp-disclosure) — 공시 이벤트 분석, 기업 스냅샷, 재무 건전성 분석<br>[`korean-corp-finance`](https://www.npmjs.com/package/korean-corp-finance) — 기업 재무정보 | - |
-| 부동산 | [`korean-real-estate-trade`](https://www.npmjs.com/package/korean-real-estate-trade) — 매매 시장 분석, 전월세 시장 분석<br>[`korean-public-price`](https://www.npmjs.com/package/korean-public-price) — 공시가격 추이 분석, 상가·오피스텔 기준시가<br>**[`korean-building-register`](https://www.npmjs.com/package/korean-building-register) (이 패키지)** — 건축물대장 조회, 건축물대장 등본 발급 접수<br>[`korean-tax-verify`](https://www.npmjs.com/package/korean-tax-verify) — 등기·증명서 발급확인, 국세 증명서 원본 확인<br>[`korean-court-auction`](https://www.npmjs.com/package/korean-court-auction) — 법원 경매 사건 조회, 법원 경매 목록 검색, 법원 경매 물건 사진, 법원 경매 신규·변경 피드<br>[`korean-land-register`](https://www.npmjs.com/package/korean-land-register) — 토지(임야)대장 등본 발급 접수<br>[`korean-realestate-registry`](https://www.npmjs.com/package/korean-realestate-registry) — 부동산 등기 검색, 부동산 등기 열람·발급<br>[`korean-corp-registry`](https://www.npmjs.com/package/korean-corp-registry) — 법인 등기 검색, 법인 등기 열람·발급 | 토지 종합 분석 · 법원 경매 문서 · 주소·필지 입지 분석 · 건축물대장 초본 발급 접수 · 등기 변동 모니터링 · 부동산종합보고서 |
+| 부동산 | [`korean-real-estate-trade`](https://www.npmjs.com/package/korean-real-estate-trade) — 매매 시장 분석, 전월세 시장 분석<br>[`korean-public-price`](https://www.npmjs.com/package/korean-public-price) — 공시가격 추이 분석, 상가·오피스텔 기준시가<br>[`korean-land-analysis`](https://www.npmjs.com/package/korean-land-analysis) — 토지 종합 분석, 주소·필지 입지 분석<br>**[`korean-building-register`](https://www.npmjs.com/package/korean-building-register) (이 패키지)** — 건축물대장 조회, 건축물대장 등본 발급 접수<br>[`korean-tax-verify`](https://www.npmjs.com/package/korean-tax-verify) — 등기·증명서 발급확인, 국세 증명서 원본 확인<br>[`korean-court-auction`](https://www.npmjs.com/package/korean-court-auction) — 법원 경매 사건 조회, 법원 경매 목록 검색, 법원 경매 물건 사진, 법원 경매 신규·변경 피드<br>[`korean-court-auction-docs`](https://www.npmjs.com/package/korean-court-auction-docs) — 법원 경매 문서<br>[`korean-building-register-issue`](https://www.npmjs.com/package/korean-building-register-issue) — 건축물대장 초본 발급 접수<br>[`korean-land-register`](https://www.npmjs.com/package/korean-land-register) — 토지(임야)대장 등본 발급 접수<br>[`korean-realestate-registry`](https://www.npmjs.com/package/korean-realestate-registry) — 부동산 등기 검색, 부동산 등기 열람·발급<br>[`korean-corp-registry`](https://www.npmjs.com/package/korean-corp-registry) — 법인 등기 검색, 법인 등기 열람·발급<br>[`korean-registry-watch`](https://www.npmjs.com/package/korean-registry-watch) — 등기 변동 모니터링<br>[`korean-realestate-report`](https://www.npmjs.com/package/korean-realestate-report) — 부동산종합보고서 | 법원 경매 주소 역조회 · 법원 경매 예상 낙찰가 · 법원 경매 지역·용도 통계 · 법원 경매 시세 비교 · 법원 경매 권리관계 요약 · 법원 경매 종합 보고서 |
 | 정보 조회 | [`korean-real-estate-trade`](https://www.npmjs.com/package/korean-real-estate-trade) — 부동산 실거래가 조회 | - |
-| 사업자 | [`korean-biz-detail`](https://www.npmjs.com/package/korean-biz-detail) — 사업자 정보 조회<br>[`korean-biz-search`](https://www.npmjs.com/package/korean-biz-search) — 사업자 통합 검색<br>[`korean-venture-check`](https://www.npmjs.com/package/korean-venture-check) — 벤처기업 정보조회<br>[`korean-ecommerce-registration`](https://www.npmjs.com/package/korean-ecommerce-registration) — 통신판매업 신고 조회 | 사업자 통합 검색 Pro · 마케팅 채널 사업자 검색 · 휴대폰 번호 보유 사업자 검색 · 이메일 보유 사업자 검색 · 온라인 셀러·쇼핑몰 사업자 검색 · 신설 사업자·법인 검색 · 휴·폐업 변동 사업자 검색 · 외식·요식업 사업자 검색 · 카페·디저트 사업자 검색 · 병원·약국·의료기관 검색 · 뷰티·미용·헬스 사업자 검색 · 교육·학원·교습소 검색 · 전국 등록공장·제조업 검색 · IT·소프트웨어·스타트업 검색 · 건설·건축·인테리어 사업자 검색 · 부동산·공인중개사 검색 · 지역별 사업자 검색 · 위치 반경 기반 사업자 검색 · 근로자수·기업 규모별 검색 · 기업 재무·상장사 검색 · 벤처기업·투자유치 기업 검색 · 공공 입찰 참여 기업 검색 · 사업자 통계·시장 분석 API · B2B 영업 리드 패키지 API · 기업 종합 분석 패키지 API · 상권·지역 분석 패키지 API |
+| 사업자 | [`korean-biz-detail`](https://www.npmjs.com/package/korean-biz-detail) — 사업자 정보 조회<br>[`korean-biz-search`](https://www.npmjs.com/package/korean-biz-search) — 사업자 통합 검색<br>[`korean-business-search-pro`](https://www.npmjs.com/package/korean-business-search-pro) — 사업자 통합 검색 Pro, 기업 재무·상장사 검색, 벤처기업·투자유치 기업 검색, 공공 입찰 참여 기업 검색, 사업자 통계·시장 분석 API<br>[`korean-business-leads`](https://www.npmjs.com/package/korean-business-leads) — 마케팅 채널 사업자 검색, 휴대폰 번호 보유 사업자 검색, 이메일 보유 사업자 검색<br>[`korean-online-seller-search`](https://www.npmjs.com/package/korean-online-seller-search) — 온라인 셀러·쇼핑몰 사업자 검색<br>[`korean-new-closed-business`](https://www.npmjs.com/package/korean-new-closed-business) — 신설 사업자·법인 검색, 휴·폐업 변동 사업자 검색<br>[`korean-industry-business-search`](https://www.npmjs.com/package/korean-industry-business-search) — 외식·요식업 사업자 검색, 카페·디저트 사업자 검색, 병원·약국·의료기관 검색, 뷰티·미용·헬스 사업자 검색, 교육·학원·교습소 검색, 전국 등록공장·제조업 검색, IT·소프트웨어·스타트업 검색, 건설·건축·인테리어 사업자 검색, 부동산·공인중개사 검색<br>[`korean-business-by-area`](https://www.npmjs.com/package/korean-business-by-area) — 지역별 사업자 검색, 위치 반경 기반 사업자 검색, 근로자수·기업 규모별 검색<br>[`korean-venture-check`](https://www.npmjs.com/package/korean-venture-check) — 벤처기업 정보조회<br>[`korean-ecommerce-registration`](https://www.npmjs.com/package/korean-ecommerce-registration) — 통신판매업 신고 조회 | B2B 영업 리드 패키지 API · 기업 종합 분석 패키지 API · 상권·지역 분석 패키지 API |
 | 라이선스 정보 | - | 라이선스 정보 조회 |
 | 기업·B2B | [`korean-verification-packages`](https://www.npmjs.com/package/korean-verification-packages) — 폐업 정리 패키지 조회 | - |
 
@@ -232,24 +457,24 @@ Claude·Cursor 같은 MCP 클라이언트에서는 [`apick-mcp`](https://www.npm
 | 분류 | 기능별 패키지 (npm·GitHub) | 패키지 없이 `apick-api`·`apick-mcp`·REST API 로 쓰는 상품 |
 | --- | --- | --- |
 | 진위 확인 | [`korean-id-masking`](https://www.npmjs.com/package/korean-id-masking) — 개인정보 마스킹(주민등록번호), 외국인등록증 개인정보 마스킹, 여권 개인정보 마스킹, 주민등록증 개인정보 마스킹, 운전면허증 개인정보 마스킹 | - |
-| OCR | [`korean-ocr`](https://www.npmjs.com/package/korean-ocr) — 이미지 텍스트 추출(OCR)<br>[`korean-card-ocr`](https://www.npmjs.com/package/korean-card-ocr) — 사업자 서류 판독(OCR), 결제카드 판독(OCR)<br>[`korean-id-ocr`](https://www.npmjs.com/package/korean-id-ocr) — 주민등록증 텍스트 추출(OCR), 운전면허증 텍스트 추출(OCR) | 여권 텍스트 추출(OCR) · 주민등록등본 텍스트 추출(OCR) · 외국인등록증 텍스트 추출(OCR) |
-| 파일 변환 | [`korean-face-compare`](https://www.npmjs.com/package/korean-face-compare) — 얼굴 모자이크 처리<br>[`korean-pdf-tools`](https://www.npmjs.com/package/korean-pdf-tools) — PDF 파일 DOCX 변환, PDF 파일 이미지 변환, PDF 파일 합치기, HTML PDF 변환, DOCX 파일을 PDF 파일로 변환 | JSON 데이터 EXCEL 파일 변환 · base64 이미지 변환 |
-| 파일 추출 | [`korean-image-moderation`](https://www.npmjs.com/package/korean-image-moderation) — 선정적인 컨텐츠(NSFW) 탐지, 이미지 유사도 비교 | 동영상 MP3 추출 · 동영상 미리보기 이미지 추출 · 워드클라우드 생성 |
-| 워터마크 | - | 비가시성 워터마크 삽입 · 비가시성 워터마크 조회 · PDF 워터마크 삽입 · Image 워터마크 삽입 |
-| 물체 인식 AI | [`korean-face-compare`](https://www.npmjs.com/package/korean-face-compare) — 이미지 얼굴 인식, 얼굴 유사도 비교 | eKYC 촬영 세션 · eKYC 촬영 서명 · eKYC 본인확인 |
+| OCR | [`korean-ocr`](https://www.npmjs.com/package/korean-ocr) — 이미지 텍스트 추출(OCR)<br>[`korean-card-ocr`](https://www.npmjs.com/package/korean-card-ocr) — 사업자 서류 판독(OCR), 결제카드 판독(OCR)<br>[`korean-id-ocr`](https://www.npmjs.com/package/korean-id-ocr) — 주민등록증 텍스트 추출(OCR), 운전면허증 텍스트 추출(OCR)<br>[`korean-passport-ocr`](https://www.npmjs.com/package/korean-passport-ocr) — 여권 텍스트 추출(OCR)<br>[`korean-resident-register-ocr`](https://www.npmjs.com/package/korean-resident-register-ocr) — 주민등록등본 텍스트 추출(OCR)<br>[`korean-foreigner-id-ocr`](https://www.npmjs.com/package/korean-foreigner-id-ocr) — 외국인등록증 텍스트 추출(OCR) | - |
+| 파일 변환 | [`korean-face-compare`](https://www.npmjs.com/package/korean-face-compare) — 얼굴 모자이크 처리<br>[`korean-pdf-tools`](https://www.npmjs.com/package/korean-pdf-tools) — PDF 파일 DOCX 변환, PDF 파일 이미지 변환, PDF 파일 합치기, HTML PDF 변환, DOCX 파일을 PDF 파일로 변환<br>[`korean-excel-converter`](https://www.npmjs.com/package/korean-excel-converter) — JSON 데이터 EXCEL 파일 변환, base64 이미지 변환 | - |
+| 파일 추출 | [`korean-image-moderation`](https://www.npmjs.com/package/korean-image-moderation) — 선정적인 컨텐츠(NSFW) 탐지, 이미지 유사도 비교<br>[`korean-video-tools`](https://www.npmjs.com/package/korean-video-tools) — 동영상 MP3 추출, 동영상 미리보기 이미지 추출, 워드클라우드 생성 | - |
+| 워터마크 | [`korean-watermark`](https://www.npmjs.com/package/korean-watermark) — 비가시성 워터마크 삽입, 비가시성 워터마크 조회, PDF 워터마크 삽입, Image 워터마크 삽입 | - |
+| 물체 인식 AI | [`korean-face-compare`](https://www.npmjs.com/package/korean-face-compare) — 이미지 얼굴 인식, 얼굴 유사도 비교<br>[`korean-ekyc`](https://www.npmjs.com/package/korean-ekyc) — eKYC 본인확인 | eKYC 촬영 세션 · eKYC 촬영 서명 |
 | 문서 | [`korean-form-document`](https://www.npmjs.com/package/korean-form-document) — 서식 자동작성, 서식 AI 채우기 | 문서 만들기 · 내 문서 목록 · 내 문서 열기 · 문서 수정 · 문서 삭제 · AI 문서 작성 · 문서 다운로드 견적 · 문서 DOCX 다운로드 · 문서 AI 이용 기준 · 서식·판본 불러오기 · 핵심 문서 작성 기준 · 문서 작성 보조 · 문서 검토 · 문서 첨부 목록 · 문서 첨부 추가 · 문서 첨부 삭제 · 문서·첨부 ZIP 다운로드 · 문서 PDF 다운로드 · 문서 작성 단계 견적 · 대화 문서 작성 시작 · 문서 작성 상태 · 문서 작성 추가 답변 · 문서 초안 저장 · 문서 작성 취소 · 문서 자료·규칙 검증 · 문서 완성본 확정 |
 
 </details>
 
 <details>
-<summary><b>생활·행정·세금·보험 증명서 (102개)</b></summary>
+<summary><b>생활·행정·세금·보험 증명서 (109개)</b></summary>
 
 | 분류 | 기능별 패키지 (npm·GitHub) | 패키지 없이 `apick-api`·`apick-mcp`·REST API 로 쓰는 상품 |
 | --- | --- | --- |
 | 금융 | [`korean-crypto-market`](https://www.npmjs.com/package/korean-crypto-market) — 암호화폐 통합 시세·김치프리미엄<br>[`korean-exchange-rate`](https://www.npmjs.com/package/korean-exchange-rate) — 환율 조회(월평균·연평균·일별) | - |
-| 사회보험 | [`korean-employment-cert`](https://www.npmjs.com/package/korean-employment-cert) — 재직·보험료 확인 조회<br>[`korean-pension-history`](https://www.npmjs.com/package/korean-pension-history) — 국민연금 가입내역 조회, 국민연금 경력 이력 조회, 국민연금 연금산정용 가입내역 확인서 조회, 국민연금 일시금 지급내역 조회, 국민연금 개인회생 신청용 확인서 조회, 국민연금 연금소득 원천징수영수증 조회, 국민연금 수급증명서 재 조회<br>[`korean-pension-cert`](https://www.npmjs.com/package/korean-pension-cert) — 국민연금 소득공제용 납부확인서 조회, 국민연금 가입자 가입증명 조회, 국민연금 가입자증명서 조회, 국민연금보험료 납부확인서 조회, 국민연금보험료 미납증명 조회, 국민연금 통합 조회<br>[`korean-insurance-premium-cert`](https://www.npmjs.com/package/korean-insurance-premium-cert) — 국가 건강검진 결과 조회, 사업장 4대 사회보험료 조회, 건강·연금보험료 납부 현황 조회, 건강보험 통합조회· 조회 | 국민연금 증명서 통합 조회 · 개인회생 국민연금 증빙 통합 조회 |
-| 국세 | [`korean-personal-tax-records`](https://www.npmjs.com/package/korean-personal-tax-records) — 금융소득(이자·배당) 조회, 소득자료 확인 조회, 국세 신고내역 조회, 지급명세서 제출내역 조회, 근로소득지급명세서 조회, 국세 신고서 원본 PDF 조회, 소득 통합 조회, 국세 신고·납부 통합 조회<br>[`korean-cash-receipt`](https://www.npmjs.com/package/korean-cash-receipt) — 현금영수증 소득공제 내역 조회, 현금영수증 조회, 현금영수증 취소 조회, 현금영수증 정정 조회, 현금영수증 발급내역 조회<br>[`korean-income-cert`](https://www.npmjs.com/package/korean-income-cert) — 일용·간이·용역 소득내역 조회<br>[`korean-tax-cert`](https://www.npmjs.com/package/korean-tax-cert) — 국세 납부·환급·체납 조회<br>[`korean-business-sales-purchase`](https://www.npmjs.com/package/korean-business-sales-purchase) — 가맹점 매출내역 누계 조회, 사업자 매입내역 누계 조회, 소비자 사용내역 누계 조회, 사업자 매출 조회, 사업자 매입 조회, 사업자 증빙서류 통합 조회<br>[`korean-tax-clearance-cert`](https://www.npmjs.com/package/korean-tax-clearance-cert) — 소득금액증명 조회, 부가가치세 과세표준증명 조회, 표준재무제표증명 조회, 납부내역증명(납세사실증명) 조회, 납세증명서 조회, 폐업사실증명 조회<br>[`korean-biz-registration-cert`](https://www.npmjs.com/package/korean-biz-registration-cert) — 사업자등록증명 조회<br>[`korean-etax-invoice`](https://www.npmjs.com/package/korean-etax-invoice) — 전자세금계산서 매출내역 조회, 전자세금계산서 매입내역 조회, 전자세금계산서 매출 합계표 조회, 전자세금계산서 매입 합계표 조회, 전자세금계산서 매입·매출 통계 조회, 전자세금계산서 조회, 수정세금계산서 조회, 전자세금계산서 전송 상태 조회 | 연금보험료등 소득세액 공제확인서 조회 · 전자세금계산서 거래처 목록 조회 · 전자세금계산서 내품목 목록 조회 · 소득 증빙서류 통합 조회 · 개인 국세 통합 조회 · 사업자 국세 통합 조회 |
-| 증명서 | [`korean-family-cert`](https://www.npmjs.com/package/korean-family-cert) — 기본증명서 조회, 가족관계증명서 조회, 혼인관계증명서 조회, 가족관계 증명서 통합 조회<br>[`korean-insurance-premium-cert`](https://www.npmjs.com/package/korean-insurance-premium-cert) — 건강보험료 납부확인서 조회 | - |
+| 사회보험 | [`korean-employment-cert`](https://www.npmjs.com/package/korean-employment-cert) — 재직·보험료 확인 조회<br>[`korean-pension-history`](https://www.npmjs.com/package/korean-pension-history) — 국민연금 가입내역 조회, 국민연금 경력 이력 조회, 국민연금 연금산정용 가입내역 확인서 조회, 국민연금 일시금 지급내역 조회, 국민연금 개인회생 신청용 확인서 조회, 국민연금 연금소득 원천징수영수증 조회, 국민연금 수급증명서 재 조회<br>[`korean-pension-cert`](https://www.npmjs.com/package/korean-pension-cert) — 국민연금 소득공제용 납부확인서 조회, 국민연금 가입자 가입증명 조회, 국민연금 가입자증명서 조회, 국민연금보험료 납부확인서 조회, 국민연금보험료 미납증명 조회, 국민연금 통합 조회<br>[`korean-insurance-premium-cert`](https://www.npmjs.com/package/korean-insurance-premium-cert) — 국가 건강검진 결과 조회, 사업장 4대 사회보험료 조회, 건강·연금보험료 납부 현황 조회, 건강보험 통합조회· 조회<br>[`korean-pension-certificates`](https://www.npmjs.com/package/korean-pension-certificates) — 국민연금 증명서 통합 조회, 개인회생 국민연금 증빙 통합 조회 | - |
+| 국세 | [`korean-personal-tax-records`](https://www.npmjs.com/package/korean-personal-tax-records) — 금융소득(이자·배당) 조회, 소득자료 확인 조회, 국세 신고내역 조회, 지급명세서 제출내역 조회, 근로소득지급명세서 조회, 국세 신고서 원본 PDF 조회, 소득 통합 조회, 국세 신고·납부 통합 조회<br>[`korean-cash-receipt`](https://www.npmjs.com/package/korean-cash-receipt) — 현금영수증 소득공제 내역 조회, 현금영수증 조회, 현금영수증 취소 조회, 현금영수증 정정 조회, 현금영수증 발급내역 조회<br>[`korean-income-cert`](https://www.npmjs.com/package/korean-income-cert) — 일용·간이·용역 소득내역 조회<br>[`korean-tax-cert`](https://www.npmjs.com/package/korean-tax-cert) — 국세 납부·환급·체납 조회<br>[`korean-business-sales-purchase`](https://www.npmjs.com/package/korean-business-sales-purchase) — 가맹점 매출내역 누계 조회, 사업자 매입내역 누계 조회, 소비자 사용내역 누계 조회, 사업자 매출 조회, 사업자 매입 조회, 사업자 증빙서류 통합 조회<br>[`korean-tax-clearance-cert`](https://www.npmjs.com/package/korean-tax-clearance-cert) — 소득금액증명 조회, 부가가치세 과세표준증명 조회, 표준재무제표증명 조회, 납부내역증명(납세사실증명) 조회, 납세증명서 조회, 폐업사실증명 조회<br>[`korean-pension-certificates`](https://www.npmjs.com/package/korean-pension-certificates) — 연금보험료등 소득세액 공제확인서 조회<br>[`korean-biz-registration-cert`](https://www.npmjs.com/package/korean-biz-registration-cert) — 사업자등록증명 조회<br>[`korean-etax-invoice`](https://www.npmjs.com/package/korean-etax-invoice) — 전자세금계산서 매출내역 조회, 전자세금계산서 매입내역 조회, 전자세금계산서 매출 합계표 조회, 전자세금계산서 매입 합계표 조회, 전자세금계산서 매입·매출 통계 조회, 전자세금계산서 조회, 수정세금계산서 조회, 전자세금계산서 전송 상태 조회<br>[`korean-tax-invoice-partners`](https://www.npmjs.com/package/korean-tax-invoice-partners) — 전자세금계산서 거래처 목록 조회, 전자세금계산서 내품목 목록 조회 | 소득 증빙서류 통합 조회 · 개인 국세 통합 조회 · 사업자 국세 통합 조회 |
+| 증명서 | [`korean-family-cert`](https://www.npmjs.com/package/korean-family-cert) — 기본증명서 조회, 가족관계증명서 조회, 혼인관계증명서 조회, 가족관계 증명서 통합 조회<br>[`korean-insurance-premium-cert`](https://www.npmjs.com/package/korean-insurance-premium-cert) — 건강보험료 납부확인서 조회 | 기본증명서 상세 조회 · 가족관계증명서 상세 조회 · 혼인관계증명서 상세 조회 · 입양관계증명서 조회 · 입양관계증명서 상세 조회 · 친양자입양관계증명서 조회 · 친양자입양관계증명서 상세 조회 |
 | 운전면허·범칙금 | [`korean-driver-license-check`](https://www.npmjs.com/package/korean-driver-license-check) — 운전면허 조회, 기납 과태료·범칙금 조회, 7년 무사고 조회, 운전·차량 행정 통합 조회 | 운전면허 보유·상태 조회 · 운전면허 정지기간 조회 · 운전면허 결격기간 조회 · 국제운전면허 발급 조회 · 교통 미납과태료 조회 · 교통 기납과태료 조회 · 교통 미납범칙금 조회 · 교통 기납범칙금 조회 · 교통법규 위반 사실확인 요청 조회 · 교통사고 사실확인원 대상 조회 · 교통민원 통합 조회 |
 | 지방세 | [`korean-life-records`](https://www.npmjs.com/package/korean-life-records) — 지방세 납부·환급 조회 | - |
 | 주택금융 | [`korean-housing-finance`](https://www.npmjs.com/package/korean-housing-finance) — 주택담보대출 조회, 주택자금대출 보증료 미환급금 조회, 주택연금 보증잔액 조회, 주택금융 대출진행단계 조회, 모기지론 신청결과 조회, 주택금융 통합 조회 | - |
@@ -267,9 +492,9 @@ Claude·Cursor 같은 MCP 클라이언트에서는 [`apick-mcp`](https://www.npm
 
 | 분류 | 기능별 패키지 (npm·GitHub) | 패키지 없이 `apick-api`·`apick-mcp`·REST API 로 쓰는 상품 |
 | --- | --- | --- |
-| 파일 변환 | [`korean-stt`](https://www.npmjs.com/package/korean-stt) — 오디오 텍스트 변환(STT) | 음성 변조 |
-| AI | [`korean-text-summary`](https://www.npmjs.com/package/korean-text-summary) — 텍스트 요약 AI, 텍스트 다듬기 AI | LLM 모델 카탈로그·가격·컨텍스트 · LLM 채팅 API 레퍼런스 · LLM 단발 호출 가이드 · LLM 멀티챗 가이드 · LLM 챗봇 구축 가이드 · AI 에이전트(비서) 구축 가이드 · DeepSeek Flash·Pro 대화 API · LLM 대화 세션 관리 API · 한글 표기 정규화 AI |
-| AI•LLM | [`korean-ai-narration`](https://www.npmjs.com/package/korean-ai-narration) — 한국어 AI 내레이션 TTS<br>[`korean-ai-video`](https://www.npmjs.com/package/korean-ai-video) — Seedance 영상 생성 AI, Veo 영상 생성 AI, Kling 영상 생성 AI | 에이픽 이미지 AI · Gemini Omni 영상 생성 AI |
+| 파일 변환 | [`korean-stt`](https://www.npmjs.com/package/korean-stt) — 오디오 텍스트 변환(STT)<br>[`korean-voice-change`](https://www.npmjs.com/package/korean-voice-change) — 음성 변조 | - |
+| AI | [`korean-llm-chat`](https://www.npmjs.com/package/korean-llm-chat) — LLM 모델 카탈로그·가격·컨텍스트, LLM 채팅 API 레퍼런스<br>[`korean-chat-session`](https://www.npmjs.com/package/korean-chat-session) — LLM 대화 세션 관리 API<br>[`korean-text-summary`](https://www.npmjs.com/package/korean-text-summary) — 텍스트 요약 AI, 텍스트 다듬기 AI<br>[`korean-text-normalize`](https://www.npmjs.com/package/korean-text-normalize) — 한글 표기 정규화 AI | LLM 단발 호출 가이드 · LLM 멀티챗 가이드 · LLM 챗봇 구축 가이드 · AI 에이전트(비서) 구축 가이드 · DeepSeek Flash·Pro 대화 API |
+| AI•LLM | [`korean-ai-narration`](https://www.npmjs.com/package/korean-ai-narration) — 한국어 AI 내레이션 TTS<br>[`korean-image-ai`](https://www.npmjs.com/package/korean-image-ai) — 에이픽 이미지 AI<br>[`korean-ai-video`](https://www.npmjs.com/package/korean-ai-video) — Seedance 영상 생성 AI, Veo 영상 생성 AI, Kling 영상 생성 AI | Gemini Omni 영상 생성 AI |
 
 </details>
 
@@ -278,11 +503,11 @@ Claude·Cursor 같은 MCP 클라이언트에서는 [`apick-mcp`](https://www.npm
 
 | 분류 | 기능별 패키지 (npm·GitHub) | 패키지 없이 `apick-api`·`apick-mcp`·REST API 로 쓰는 상품 |
 | --- | --- | --- |
-| 배송 | [`korean-parcel-tracking`](https://www.npmjs.com/package/korean-parcel-tracking) — 택배 배송조회 | 택배 배송조회(자동) |
+| 배송 | [`korean-parcel-tracking`](https://www.npmjs.com/package/korean-parcel-tracking) — 택배 배송조회<br>[`korean-parcel-auto-tracking`](https://www.npmjs.com/package/korean-parcel-auto-tracking) — 택배 배송조회(자동) | - |
 | 도메인·IP 정보 조회 | [`korean-domain-whois`](https://www.npmjs.com/package/korean-domain-whois) — 도메인으로 IP 조회, IP로 도메인 조회, IP 변경 이력 조회, WHOIS 조회<br>[`korean-geocode`](https://www.npmjs.com/package/korean-geocode) — 도메인/IP 위치 조회<br>[`korean-ip-intel`](https://www.npmjs.com/package/korean-ip-intel) — IP 평판 통합 조회 | - |
 | 사이트 정보 | [`korean-url-screenshot`](https://www.npmjs.com/package/korean-url-screenshot) — URL HTML 추출, URL 화면캡처<br>[`korean-url-to-markdown`](https://www.npmjs.com/package/korean-url-to-markdown) — URL을 Markdown·JSON으로 변환 | 웹페이지 캡처+텍스트 좌표 · URL 유사도 비교 |
 | 기타 | [`korean-holiday`](https://www.npmjs.com/package/korean-holiday) — 공휴일 조회<br>[`korean-address-search`](https://www.npmjs.com/package/korean-address-search) — 도로명주소 조회 | - |
-| 공간정보 | - | 주소 표준화·코드 변환 · 대량 주소 좌표 변환 · 좌표→주소·행정구역 · 주소 검색·정규화 · 장소 검색·거리 정렬 · 행정구역 코드 조회 · 주소 동일성 판정 · 좌표 거리·면적 측량 · GeoJSON 면적·포함 분석 · 주소 품질 진단 · 주소 자동완성 · 행정구역 경계·면적 분석 · 주변 생활시설 분석 · 입지 종합 점수 · 주소록 중복·권역 정비 |
+| 공간정보 | [`korean-address-tools`](https://www.npmjs.com/package/korean-address-tools) — 주소 표준화·코드 변환, 주소 검색·정규화, 행정구역 코드 조회, 주소 동일성 판정, 주소 품질 진단, 주소 자동완성, 주소록 중복·권역 정비<br>[`korean-geocode-batch`](https://www.npmjs.com/package/korean-geocode-batch) — 대량 주소 좌표 변환, 좌표→주소·행정구역, 장소 검색·거리 정렬<br>[`korean-geo-measure`](https://www.npmjs.com/package/korean-geo-measure) — 좌표 거리·면적 측량, GeoJSON 면적·포함 분석, 행정구역 경계·면적 분석<br>[`korean-location-score`](https://www.npmjs.com/package/korean-location-score) — 주변 생활시설 분석, 입지 종합 점수 | - |
 | 정보 조회 | [`korean-insurance-premium-cert`](https://www.npmjs.com/package/korean-insurance-premium-cert) — 고용·산재보험 사업장 부과내역 조회, 중소기업사업주 기준보수이력 조회<br>[`korean-life-records`](https://www.npmjs.com/package/korean-life-records) — 여권 발급 상태 조회, 여권 발급 이력 조회, 병적증명서 조회 | 광주 상수도요금 전자고지 신청 결과 조회 · 조회 API 공통 가이드 |
 
 </details>
@@ -293,40 +518,52 @@ Claude·Cursor 같은 MCP 클라이언트에서는 [`apick-mcp`](https://www.npm
 | 분류 | 기능별 패키지 (npm·GitHub) | 패키지 없이 `apick-api`·`apick-mcp`·REST API 로 쓰는 상품 |
 | --- | --- | --- |
 | 커머스 | [`korean-app-reviews`](https://www.npmjs.com/package/korean-app-reviews) — 앱 리뷰 조회<br>[`korean-amazon-product`](https://www.npmjs.com/package/korean-amazon-product) — 아마존 상품 정보 조회 | 쿠팡 상품 조회 · 네이버 브랜드스토어 상품 조회 |
-| SNS 조회 | [`korean-youtube-data`](https://www.npmjs.com/package/korean-youtube-data) — 유튜브 검색, 유튜브 재생목록 조회, 유튜브 채널 조회, 유튜브 해시태그 영상 조회, 유튜브 댓글 조회, 유튜브 영상 정보 조회, 유튜브 썸네일 다운로드, 유튜브 자막 목록 조회, 유튜브 자막 다운로드<br>[`korean-instagram-profile`](https://www.npmjs.com/package/korean-instagram-profile) — 인스타그램 프로필 조회, 인스타그램 게시물·릴스 조회<br>[`korean-x-profile`](https://www.npmjs.com/package/korean-x-profile) — X 프로필 조회, X 게시물 조회 | 유튜브 계정 정보 조회 · 틱톡 프로필 조회 · 링크드인 프로필 조회 · 링크드인 회사 조회 · 링크드인 채용공고 조회 |
+| SNS 조회 | [`korean-youtube-data`](https://www.npmjs.com/package/korean-youtube-data) — 유튜브 검색, 유튜브 재생목록 조회, 유튜브 채널 조회, 유튜브 해시태그 영상 조회, 유튜브 댓글 조회, 유튜브 영상 정보 조회, 유튜브 썸네일 다운로드, 유튜브 자막 목록 조회, 유튜브 자막 다운로드<br>[`korean-instagram-profile`](https://www.npmjs.com/package/korean-instagram-profile) — 인스타그램 프로필 조회, 인스타그램 게시물·릴스 조회<br>[`korean-x-profile`](https://www.npmjs.com/package/korean-x-profile) — X 프로필 조회, X 게시물 조회<br>[`korean-linkedin-company`](https://www.npmjs.com/package/korean-linkedin-company) — 링크드인 회사 조회, 링크드인 채용공고 조회 | 유튜브 계정 정보 조회 · 틱톡 프로필 조회 · 링크드인 프로필 조회 |
 | 구글 검색 | [`korean-google-search`](https://www.npmjs.com/package/korean-google-search) — 구글 키워드 검색<br>[`korean-google-media-search`](https://www.npmjs.com/package/korean-google-media-search) — 구글 이미지 검색(키워드로 검색), 구글 뉴스 검색, 구글 쇼핑 검색, 구글 지도 장소 검색, 구글 검색 순위 확인<br>[`korean-reverse-image-search`](https://www.npmjs.com/package/korean-reverse-image-search) — 구글 렌즈 검색(이미지로 검색) | - |
 
 </details>
 
-## 자주 묻는 질문
+## 자주 묻는 질문 / FAQ
 
 **어떻게 동작하나요?**
 
 접수 함수로 인증 요청을 보내면 사용자가 휴대폰에서 승인합니다. 승인과 결과 준비가 끝날 때까지 wait 함수가 기다린 뒤 결과를 돌려줍니다. 승인 유효시간은 5분입니다.
 
+**How does it work?**
+
+Submitting with the request function sends an authentication request, and the user approves it on their phone. The wait function waits until approval and result preparation are complete, then returns the result. The approval validity period is 5 minutes.
+
 **접수만 하면 요금이 나가나요?**
 
 접수에는 20P 의 인증 요청 요금이 있고, 결과 단가는 결과가 처음 제공될 때 1회 차감됩니다. 같은 결과의 재조회는 무료입니다.
+
+**Am I charged just for submitting?**
+
+Submitting carries a 20P authentication request fee, and the result price is charged once, when the result is first provided. Re-querying the same result is free.
 
 **실패하면 어떻게 되나요?**
 
 건축물대장 조회는 휴대폰 승인이 필요하지 않습니다. 승인 거부·만료·실패 응답은 결과 요금이 차감되지 않습니다.
 
-## 함께 쓰는 라이브러리
+**What happens if it fails?**
 
-| 패키지 | npm | GitHub |
+Building register lookup does not require phone approval. Rejected, expired, or failed approval responses are not charged the result fee.
+
+## 함께 쓰는 라이브러리 / Related packages
+
+| 패키지 Package | npm | GitHub |
 | --- | --- | --- |
 | korean-realestate-registry | [npm](https://www.npmjs.com/package/korean-realestate-registry) | [GitHub](https://github.com/lead788/korean-realestate-registry) |
 | korean-land-register | [npm](https://www.npmjs.com/package/korean-land-register) | [GitHub](https://github.com/lead788/korean-land-register) |
 
-## 링크
+## 링크 / Links
 
-- [개발가이드](https://apick.app/dev_guide/data_building_register?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)
-- [에이픽](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)
-- 통합 SDK(모든 상품): [`apick-api`](https://www.npmjs.com/package/apick-api) · [GitHub](https://github.com/lead788/apick-api)
-- AI 도구(MCP, 모든 상품): [`apick-mcp`](https://www.npmjs.com/package/apick-mcp) · [GitHub](https://github.com/lead788/apick-mcp)
-- 기능별 패키지 전체 모음: [awesome-korean-api](https://github.com/lead788/awesome-korean-api)
+- [개발가이드 Developer guide](https://apick.app/dev_guide/data_building_register?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)
+- [에이픽 APICK](https://apick.app/?utm_source=github&utm_medium=lib&utm_campaign=korean-building-register)
+- 통합 SDK(모든 상품) / Unified SDK: [`apick-api`](https://www.npmjs.com/package/apick-api) · [GitHub](https://github.com/lead788/apick-api)
+- AI 도구(MCP, 모든 상품) / MCP tools: [`apick-mcp`](https://www.npmjs.com/package/apick-mcp) · [GitHub](https://github.com/lead788/apick-mcp)
+- 기능별 패키지 전체 모음 / All feature packages: [awesome-korean-api](https://github.com/lead788/awesome-korean-api)
 
-## 라이선스
+## 라이선스 / License
 
 MIT
